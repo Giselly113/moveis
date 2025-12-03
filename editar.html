@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Editar / Novo Imóvel</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  body{font-family:Nunito,sans-serif;margin:0;background:#f5f6f6}
+  header{background:#111;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+  .container{max-width:900px;margin:18px auto;padding:0 18px}
+  .wrap{background:#fff;padding:18px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.04)}
+  label{display:block;margin-top:12px;font-weight:700}
+  input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;margin-top:6px}
+  .gal{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .gal img{width:150px;height:110px;object-fit:cover;border-radius:6px;border:1px solid #ddd}
+  .remove{position:relative}
+  .btn{padding:10px 14px;border-radius:8px;border:none;cursor:pointer}
+  .btn-primary{background:#111;color:#fff}
+  .btn-danger{background:#e74c3c;color:#fff}
+</style>
+</head>
+<body>
+<header><div style="font-weight:800;color:#fff">Llopes Imóveis</div><a href="painel.html" style="color:#fff;text-decoration:none">Voltar</a></header>
+
+<div class="container">
+  <div class="wrap">
+    <h3 id="formTitulo">Novo Imóvel</h3>
+
+    <label>Título</label><input id="titulo" />
+    <label>Cidade</label><input id="cidade" />
+    <label>Tipo</label><select id="tipo"><option value="">Selecione</option><option value="venda">Venda</option><option value="locacao">Locação</option></select>
+    <label>Preço</label><input id="preco" type="number" />
+    <label>Quartos</label><input id="quartos" type="number" />
+    <label>Banheiros</label><input id="banheiros" type="number" />
+    <label>Garagem</label><input id="garagem" type="number" />
+    <label>Área (m²)</label><input id="area" type="number" />
+    <label>Descrição</label><textarea id="descricao"></textarea>
+    <label>WhatsApp (apenas números)</label><input id="whatsapp" />
+
+    <label>Fotos atuais (clique em ✖ para remover)</label>
+    <div id="gal" class="gal"></div>
+
+    <label>Adicionar novas fotos</label>
+    <input id="upload" type="file" multiple accept="image/*" />
+    <div id="preview" class="gal"></div>
+
+    <div style="margin-top:14px">
+      <button id="salvar" class="btn btn-primary">Salvar</button>
+      <button id="apagar" class="btn btn-danger">Cancelar / Apagar</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { auth, onAuthStateChanged, db, storage, collection, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc } from "./firebase-config.js";
+  import { ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
+
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+
+  onAuthStateChanged(auth, u => { if (!u) location.href='login.html'; else if (id) carregar(); });
+
+  const gal = document.getElementById('gal');
+  const preview = document.getElementById('preview');
+  const upload = document.getElementById('upload');
+  let arquivos = [];
+  let fotosAtuais = [];
+
+  upload.addEventListener('change', () => {
+    arquivos = Array.from(upload.files);
+    preview.innerHTML = '';
+    arquivos.forEach(f => {
+      const img = document.createElement('img'); img.src = URL.createObjectURL(f); preview.appendChild(img);
+    });
+  });
+
+  async function carregar() {
+    if (!id) return;
+    document.getElementById('formTitulo').textContent = 'Editar Imóvel';
+    const snap = await getDoc(doc(db,'imoveis',id));
+    if (!snap.exists()) return;
+    const d = snap.data();
+    document.getElementById('titulo').value = d.titulo||'';
+    document.getElementById('cidade').value = d.cidade||'';
+    document.getElementById('tipo').value = d.tipo||'';
+    document.getElementById('preco').value = d.preco||'';
+    document.getElementById('quartos').value = d.quartos||'';
+    document.getElementById('banheiros').value = d.banheiros||'';
+    document.getElementById('garagem').value = d.garagem||'';
+    document.getElementById('area').value = d.area||'';
+    document.getElementById('descricao').value = d.descricao||'';
+    document.getElementById('whatsapp').value = d.whatsapp||'';
+    fotosAtuais = Array.isArray(d.fotos)?[...d.fotos]:[];
+    renderGal();
+  }
+
+  function renderGal() {
+    gal.innerHTML = '';
+    fotosAtuais.forEach((u,i) => {
+      const b = document.createElement('div');
+      b.innerHTML = `<div style="position:relative;display:inline-block;margin-right:8px">
+        <img src="${u}" style="width:150px;height:110px;object-fit:cover;border-radius:6px;border:1px solid #ddd" />
+        <button style="position:absolute;right:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:4px;padding:3px 6px;cursor:pointer" data-i="${i}">✖</button>
+      </div>`;
+      gal.appendChild(b);
+      b.querySelector('button').addEventListener('click', async (e) => {
+        if (!confirm('Remover esta foto?')) return;
+        // tenta remover do storage (melhor esforço)
+        try {
+          const url = fotosAtuais[Number(e.target.dataset.i)];
+          const u = new URL(url);
+          const seg = u.pathname.split('/o/')[1];
+          if (seg) {
+            const enc = seg.split('?')[0];
+            const caminho = decodeURIComponent(enc);
+            await deleteObject(ref(storage, caminho));
+          }
+        } catch(err){ console.warn('Erro ao apagar do Storage',err); }
+        fotosAtuais.splice(Number(e.target.dataset.i),1);
+        renderGal();
+      });
+    });
+  }
+
+  async function uploadNovas() {
+    const urls = [];
+    for (let f of arquivos) {
+      const caminho = `imoveis/${Date.now()}_${f.name}`;
+      const r = ref(storage, caminho);
+      await uploadBytes(r, f);
+      const durl = await getDownloadURL(r);
+      urls.push(durl);
+    }
+    return urls;
+  }
+
+  document.getElementById('salvar').addEventListener('click', async () => {
+    const novas = await uploadNovas();
+    const todas = [...fotosAtuais, ...novas];
+
+    const data = {
+      titulo: document.getElementById('titulo').value,
+      cidade: document.getElementById('cidade').value,
+      tipo: document.getElementById('tipo').value,
+      preco: Number(document.getElementById('preco').value) || 0,
+      quartos: Number(document.getElementById('quartos').value) || 0,
+      banheiros: Number(document.getElementById('banheiros').value) || 0,
+      garagem: Number(document.getElementById('garagem').value) || 0,
+      area: Number(document.getElementById('area').value) || 0,
+      descricao: document.getElementById('descricao').value,
+      whatsapp: document.getElementById('whatsapp').value,
+      fotos: todas,
+      fotoPrincipal: todas[0] || ''
+    };
+
+    if (id) {
+      await updateDoc(doc(db,'imoveis',id), data);
+      alert('Atualizado!');
+    } else {
+      await addDoc(collection(db,'imoveis'), data);
+      alert('Criado!');
+    }
+    location.href='painel.html';
+  });
+
+  document.getElementById('apagar').addEventListener('click', async () => {
+    if (!id) { if (confirm('Cancelar e voltar?')) location.href='painel.html'; return; }
+    if (!confirm('Apagar permanentemente este imóvel?')) return;
+    await deleteDoc(doc(db,'imoveis',id));
+    alert('Apagado!');
+    location.href='painel.html';
+  });
+</script>
+</body>
+</html>

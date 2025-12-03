@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin • Llopes Imóveis</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+
+<style>
+  body{
+    margin:0;
+    background:#f5f7ff;
+    font-family:Nunito, sans-serif;
+  }
+
+  header{
+    background:#0048ff;
+    padding:20px;
+    color:#fff;
+    text-align:center;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:1px;
+  }
+
+  .container{
+    max-width:900px;
+    margin:40px auto;
+    background:#fff;
+    padding:25px;
+    border-radius:14px;
+    box-shadow:0 12px 40px rgba(0,0,0,0.12);
+  }
+
+  h2{
+    margin-top:0;
+    font-size:24px;
+  }
+
+  label{
+    font-weight:700;
+    display:block;
+    margin:10px 0 5px;
+  }
+
+  input, textarea{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:16px;
+    margin-bottom:12px;
+  }
+
+  button{
+    background:#0048ff;
+    color:#fff;
+    padding:12px 18px;
+    font-size:16px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    margin-top:10px;
+  }
+
+  button:hover{
+    background:#002fa1;
+  }
+
+  .listagem{
+    margin-top:40px;
+  }
+
+  .item{
+    background:#f1f4ff;
+    padding:18px;
+    border-radius:12px;
+    margin-bottom:18px;
+    border-left:6px solid #0048ff;
+  }
+
+  .botoes{
+    margin-top:10px;
+    display:flex;
+    gap:10px;
+  }
+
+  .editar{
+    background:#0c9c4a;
+  }
+
+  .editar:hover{
+    background:#067534;
+  }
+
+  .excluir{
+    background:#d72638;
+  }
+
+  .excluir:hover{
+    background:#a41222;
+  }
+</style>
+</head>
+<body>
+
+<header>PAINEL ADMIN — LLOPES IMÓVEIS</header>
+
+<div class="container">
+  <h2>Adicionar imóvel</h2>
+
+  <label>Título</label>
+  <input id="titulo" placeholder="Ex: Casa Alto Padrão" />
+
+  <label>Preço</label>
+  <input id="preco" placeholder="Ex: 450.000" />
+
+  <label>Localização</label>
+  <input id="local" placeholder="Ex: Centro, Salvador - BA" />
+
+  <label>Descrição</label>
+  <textarea id="desc" rows="4"></textarea>
+
+  <label>Imagem (URL)</label>
+  <input id="img" placeholder="Cole o link da imagem" />
+
+  <button onclick="salvarImovel()">Salvar Imóvel</button>
+
+  <div class="listagem">
+    <h2>Imóveis cadastrados</h2>
+    <div id="lista"></div>
+  </div>
+</div>
+
+<script>
+  // CONFIG FIREBASE — coloque a sua
+ const firebaseConfig = {
+  apiKey: "AIzaSyCyk84DAxEU146zRampCP-wtzjQodTfCpk",
+  authDomain: "lopes-corretor-2160b.firebaseapp.com",
+  projectId: "lopes-corretor-2160b",
+  storageBucket: "lopes-corretor-2160b.firebasestorage.app",
+  messagingSenderId: "1024463686580",
+  appId: "1:1024463686580:web:9a4a34d18c91186fa6c0e1",
+  measurementId: "G-WK8BN8JBMB"
+};
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  function salvarImovel(){
+    let dados = {
+      titulo: document.getElementById('titulo').value,
+      preco: document.getElementById('preco').value,
+      local: document.getElementById('local').value,
+      desc: document.getElementById('desc').value,
+      img: document.getElementById('img').value
+    };
+
+    db.collection("imoveis").add(dados).then(()=>{
+      alert("Imóvel salvo!");
+      carregar();
+    });
+  }
+
+  function carregar(){
+    db.collection("imoveis").onSnapshot((snap)=>{
+      let html = '';
+
+      snap.forEach(doc=>{
+        let d = doc.data();
+
+        html += `
+          <div class='item'>
+            <h3>${d.titulo}</h3>
+            <p><b>Preço:</b> ${d.preco}</p>
+            <p><b>Local:</b> ${d.local}</p>
+
+            <div class='botoes'>
+              <button class='editar' onclick="editar('${doc.id}')">Editar</button>
+              <button class='excluir' onclick="excluir('${doc.id}')">Excluir</button>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById('lista').innerHTML = html;
+    });
+  }
+
+  function excluir(id){
+    if(confirm("Deseja excluir este imóvel?")){
+      db.collection("imoveis").doc(id).delete();
+    }
+  }
+
+  function editar(id){
+    let novoTitulo = prompt("Novo título:");
+    if(!novoTitulo) return;
+
+    db.collection("imoveis").doc(id).update({ titulo: novoTitulo });
+  }
+
+  carregar();
+</script>
+
+</body>
+</html>

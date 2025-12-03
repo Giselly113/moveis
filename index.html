@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Llopes Imóveis — Modelo Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#0b63ff; --accent-2:#002fa1; --bg:#f5f7fb; --card:#fff;
+  --muted:#6b7280; --dark:#0b1220; --radius:16px; --maxw:1200px;
+  --shadow:0 15px 35px rgba(0,0,0,0.1);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Nunito,sans-serif;}
+body{background:var(--bg);color:var(--dark);}
+a{text-decoration:none;color:inherit;}
+
+/* HEADER */
+.header{position:fixed;top:0;left:0;right:0;background:#fff;z-index:150;padding:12px 24px;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+.header-inner{max-width:var(--maxw);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;}
+.brand img{width:60px;height:60px;border-radius:12px;object-fit:cover;}
+.nav{display:flex;gap:20px;align-items:center;transition:0.3s;}
+.nav a{padding:8px 12px;border-radius:8px;font-weight:700;color:var(--muted);transition:0.3s;}
+.nav a:hover{background:var(--accent);color:#fff;}
+.hamburger{display:none;font-size:32px;cursor:pointer;user-select:none;}
+.actions a.btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;font-weight:800;padding:10px 18px;border-radius:12px;box-shadow:0 8px 20px rgba(11,99,255,0.3);transition:0.3s;}
+.actions a.btn:hover{opacity:0.9;}
+
+/* HERO BANNER */
+.hero{margin-top:80px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;padding:40px 24px;text-align:center;border-radius:16px;box-shadow:var(--shadow);}
+.hero h1{font-size:32px;font-weight:800;margin-bottom:12px;}
+.hero p{font-size:18px;color:#e0e7ff;margin-bottom:16px;}
+.hero a.btn{font-size:16px;padding:12px 24px;}
+
+/* RESPONSIVO */
+@media(max-width:768px){
+  .hamburger{display:block;}
+  .nav{position:fixed;top:80px;right:-260px;width:220px;height:calc(100% - 80px);background:#fff;flex-direction:column;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.1);transition:right 0.3s;overflow-y:auto;}
+  .nav.open{right:0;}
+  .nav a{width:100%;margin-bottom:12px;}
+}
+
+/* CONTAINER */
+.container{max-width:var(--maxw);margin:40px auto 40px;padding:0 24px;}
+
+/* FILTROS */
+.filters{display:grid;grid-template-columns:300px 1fr;gap:24px;}
+.card-filter{background:var(--card);padding:20px;border-radius:16px;box-shadow:var(--shadow);transition:0.3s;}
+.card-filter h3{margin-bottom:16px;color:var(--accent);}
+.field{margin-bottom:14px;}
+.field label{display:block;margin-bottom:6px;font-weight:600;color:var(--muted);}
+.field input,.field select{width:100%;padding:12px;border:1px solid #eef3ff;border-radius:10px;transition:0.2s;}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 6px rgba(11,99,255,0.2);}
+
+/* GRID IMÓVEIS */
+.results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;margin-top:20px;}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;position:relative;transition:transform 0.3s, box-shadow 0.3s;}
+.card:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(0,0,0,0.15);}
+.card img{width:100%;height:220px;object-fit:cover;transition:transform 0.3s;}
+.card:hover img{transform:scale(1.05);}
+.card-body{padding:16px;}
+.card-body h3{margin-bottom:6px;}
+.price{font-size:20px;font-weight:900;color:var(--accent);}
+.meta{font-size:13px;color:var(--muted);}
+.tipo-badge{position:absolute;top:12px;right:12px;color:#fff;padding:6px 14px;font-size:12px;font-weight:800;border-radius:20px;box-shadow:var(--shadow);}
+.tipo-badge.venda{background-color:#0c9c4a;}
+.tipo-badge.locacao{background-color:#0048ff;}
+
+.categoria-sublabel{margin-top:10px;font-weight:700;font-size:13px;color:var(--muted);}
+
+/* FEATURED */
+.featured{display:flex;overflow:auto;gap:16px;padding:14px 0;}
+.feat{min-width:260px;background:#fff;border-radius:16px;padding:12px;box-shadow:var(--shadow);transition:transform 0.3s;}
+.feat:hover{transform:translateY(-6px);}
+.feat img{border-radius:12px;transition:transform 0.3s;}
+.feat:hover img{transform:scale(1.05);}
+
+/* FOOTER */
+footer{background:#fff;color:#000;padding:50px 24px;margin-top:50px;box-shadow:0 -2px 8px rgba(0,0,0,0.05);}
+.f-wrap{max-width:var(--maxw);margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:35px;}
+footer h3{margin-bottom:12px;font-size:18px;color:var(--accent);}
+.rodape-bottom{text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid #ddd;opacity:0.85;}
+
+/* MOBILE GRID COLUNA */
+@media(max-width:768px){
+  .filters{grid-template-columns:1fr;}
+  .results-grid{grid-template-columns:1fr;}
+  .card-filter{position:fixed;top:80px;left:-100%;width:250px;height:calc(100% - 80px);z-index:200;overflow-y:auto;transition:left 0.3s;}
+  .card-filter.open{left:0;}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="brand"><img src="https://static.arboimoveis.com.br/white-label-assets/9.531_LLPI/logoo-lopes-imoveis-principal1729866763946.jpg" alt="Llopes Imóveis"></div>
+    <div class="hamburger" onclick="toggleMenu()">☰</div>
+    <nav class="nav" id="mainNav">
+      <a href="#imoveis">Imóveis</a>
+      <a href="#sobre">A empresa</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Encontre seu imóvel dos sonhos</h1>
+  <p>Casas, apartamentos, terrenos e muito mais em Eunápolis e região.</p>
+  <a href="#imoveis" class="btn">Ver Imóveis</a>
+</section>
+
+<main class="container">
+  <div class="filters">
+    <aside class="card-filter" id="filterPanel">
+      <h3>Filtros</h3>
+      <div class="field"><label>Tipo</label><select id="fTipo">
+        <option value="">Todos</option>
+        <option value="venda">Venda</option>
+        <option value="locacao">Locação</option>
+      </select></div>
+      <div class="field"><label>Cidade</label><input id="fCidade" placeholder="Eunápolis, Porto Seguro..."></div>
+      <div class="field"><label>Valor máximo</label><input id="fValor" type="number" placeholder="Ex: 200000"></div>
+      <div class="field"><label>Quartos</label><select id="fQuartos">
+        <option value="">Todos</option>
+        <option>1</option><option>2</option><option>3</option><option>4+</option>
+      </select></div>
+
+      <div style="margin-top:16px">
+        <button class="btn" id="btnApply">Aplicar</button>
+        <button id="btnReset" style="margin-left:12px;padding:10px;border-radius:10px;border:1px solid #ccc;background:#fff">Limpar</button>
+      </div>
+    </aside>
+
+    <section>
+      <h2 id="imoveis">Imóveis em Destaque</h2>
+      <div class="featured" id="featuredStrip"></div>
+      <div id="results" class="results-grid" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="f-wrap">
+    <div>
+      <h3>Contato</h3>
+      <p><strong>Lopes Corretor</strong> 📞 (73) 99984-1361</p>
+      <p><strong>Wellinton Lopes</strong> 📞 (73) 98165-4001</p>
+      <p>📧 trabalhoimobiliariaS2@gmail.com</p>
+      <a class="btn" href="https://wa.me/5573999841361" target="_blank">Fale conosco</a>
+    </div>
+
+    <div>
+      <h3>Endereço</h3>
+      <p><strong>Green Gold</strong></p>
+      <p>BR 367 — Condomínio Green Gold Jardins</p>
+      <p>Eunápolis / BA</p>
+      <p>Seg a Sex: 8:30 às 17:30</p>
+    </div>
+  </div>
+
+  <div class="rodape-bottom">
+    © <span id="ano"></span> Lopes Imóveis — Todos os direitos reservados.
+  </div>
+</footer>
+
+
+<!-- ⚡ SCRIPT FINAL COMPLETO -->
+<script type="module">
+
+document.getElementById("ano").textContent = new Date().getFullYear();
+function toggleMenu(){document.getElementById('mainNav').classList.toggle('open');}
+
+// -----------------------
+// 🔥 Firebase
+// -----------------------
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getFirestore, collection, query, getDocs, orderBy } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCyk84DAxEU146zRampCP-wtzjQodTfCpk",
+  authDomain: "lopes-corretor-2160b.firebaseapp.com",
+  projectId: "lopes-corretor-2160b",
+  storageBucket: "lopes-corretor-2160b.firebasestorage.app",
+  messagingSenderId: "1024463686580",
+  appId: "1:1024463686580:web:9a4a34d18c91186fa6c0e1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+
+// Elementos
+const resultsEl = document.getElementById("results");
+const featuredEl = document.getElementById("featuredStrip");
+let loaded = [];
+
+function parsePrice(v){
+  return Number(String(v||0).replace(/[^\d]/g,'')) || 0;
+}
+
+function choosePhoto(it){
+  if(!it) return "https://via.placeholder.com/1200x800/cccccc/000000?text=Sem+foto";
+  if (it.fotos?.length) return it.fotos[0];
+  return "https://via.placeholder.com/1200x800/cccccc/000000?text=Sem+foto";
+}
+
+function escapeHtml(s){
+  return String(s||'').replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+
+// -----------------------
+// 🔥 CARREGAR IMÓVEIS
+// -----------------------
+async function loadAll() {
+  resultsEl.innerHTML = `<div style="color:var(--muted)">Carregando imóveis...</div>`;
+
+  try {
+    const q = query(collection(db,"imoveis"), orderBy("titulo"));
+    const snap = await getDocs(q);
+
+    loaded = snap.docs.map(d => ({
+      id: d.id,
+      ...d.data(),
+      precoRaw: parsePrice(d.data().preco),
+      fotos: Array.isArray(d.data().fotos) ? d.data().fotos : []
+    }));
+
+    renderFeatured();
+    renderList(loaded);
+
+  } catch (e) {
+    console.error(e);
+    resultsEl.innerHTML = `<div style="color:red">Erro ao carregar imóveis.</div>`;
+  }
+}
+
+// -----------------------
+// ⭐ Destaques
+// -----------------------
+function renderFeatured(){
+  featuredEl.innerHTML = "";
+
+  loaded.slice(0,6).forEach(it => {
+    const el = document.createElement("div");
+    el.className = "feat";
+
+    el.innerHTML = `
+      <div style="height:140px;border-radius:12px;overflow:hidden">
+        <img src="${choosePhoto(it)}" style="width:100%;height:100%;object-fit:cover">
+      </div>
+
+      <div style="margin-top:8px;font-weight:800">${escapeHtml(it.titulo)}</div>
+
+      <div style="color:var(--muted);font-size:13px">
+        ${escapeHtml(it.cidade||"")}
+      </div>
+
+      <div style="margin-top:6px;color:var(--accent);font-weight:900">
+        ${it.precoRaw ? "R$ "+it.precoRaw.toLocaleString("pt-BR") : "Sob consulta"}
+      </div>
+    `;
+
+    el.onclick = () => location.href = `detalhes.html?id=${it.id}`;
+    featuredEl.appendChild(el);
+  });
+}
+
+
+// -----------------------
+// 📋 Lista principal
+// -----------------------
+function renderList(items){
+  resultsEl.innerHTML = "";
+
+  if (!items.length) {
+    resultsEl.innerHTML = `<div style="color:var(--muted)">Nenhum imóvel encontrado.</div>`;
+    return;
+  }
+
+  items.forEach(it => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const tipo = escapeHtml(it.tipo || "IMÓVEL").toLowerCase();
+    const preco = it.precoRaw ? "R$ "+it.precoRaw.toLocaleString("pt-BR") : "Sob consulta";
+
+    card.innerHTML = `
+      <div class="tipo-badge ${tipo}">${tipo.toUpperCase()}</div>
+
+      <img src="${choosePhoto(it)}" loading="lazy">
+
+      <div class="card-body">
+        <h3>${escapeHtml(it.titulo)}</h3>
+
+        <div class="meta">${escapeHtml(it.cidade || "")}</div>
+
+        <div class="meta">${escapeHtml(it.endereco || "")}</div>
+
+        <div class="categoria-sublabel">${tipo.toUpperCase()}</div>
+
+        <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+          <div class="price">${preco}</div>
+          <div class="meta">
+            ${it.quartos ? `🛏 ${it.quartos}` : ""}
+            ${it.banheiros ? ` • 🛁 ${it.banheiros}` : ""}
+          </div>
+        </div>
+      </div>
+    `;
+
+    card.onclick = () => location.href = `detalhes.html?id=${it.id}`;
+
+    resultsEl.appendChild(card);
+  });
+}
+
+
+// -----------------------
+// 🎯 FILTROS
+// -----------------------
+document.getElementById("btnApply").onclick = () => {
+  const fTipo = fTipo.value.toLowerCase();
+  const fCidade = fCidade.value.toLowerCase();
+  const fValor = parsePrice(fValor.value);
+  const fQuartos = fQuartos.value;
+
+  const filtered = loaded.filter(it => {
+    if (fTipo && it.tipo?.toLowerCase() !== fTipo) return false;
+    if (fCidade && !String(it.cidade||"").toLowerCase().includes(fCidade)) return false;
+    if (fValor && it.precoRaw > fValor) return false;
+
+    if (fQuartos === "4+" && it.quartos < 4) return false;
+    if (fQuartos && fQuartos !== "4+" && String(it.quartos) !== fQuartos) return false;
+
+    return true;
+  });
+
+  renderList(filtered);
+};
+
+document.getElementById("btnReset").onclick = () => {
+  fTipo.value = "";
+  fCidade.value = "";
+  fValor.value = "";
+  fQuartos.value = "";
+
+  renderList(loaded);
+};
+
+
+// -----------------------
+// 🚀 Carregar imóveis
+// -----------------------
+loadAll();
+
+</script>
+</body>
+</html>

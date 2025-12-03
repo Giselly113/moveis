@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login - LLOPES IMÓVEIS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    body{font-family:Nunito, sans-serif;background:#f5f6fa;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
+    .box{background:#fff;padding:28px;border-radius:8px;max-width:420px;width:100%;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+    h2{text-align:center;margin:0 0 12px}
+    input{width:100%;padding:10px;margin:8px 0;border-radius:6px;border:1px solid #ddd}
+    .btn{width:100%;padding:12px;background:#111;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-top:10px}
+    .small{display:block;text-align:center;margin-top:10px;color:#666}
+    a{color:#007bff;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Entrar - Painel do Corretor</h2>
+
+    <input id="email" placeholder="Email" type="email" />
+    <input id="senha" placeholder="Senha" type="password" />
+
+    <button id="btnLogin" class="btn">Entrar</button>
+    <button id="btnCadastro" class="btn" style="background:#0b8">Criar conta (admin)</button>
+
+    <p class="small">Depois de logado você será redirecionado ao painel.</p>
+    <p style="text-align:center;margin-top:8px"><a href="index.html">Voltar ao site</a></p>
+
+    <div id="msg" style="margin-top:12px;color:#c00"></div>
+  </div>
+
+<script>
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCyk84DAxEU146zRampCP-wtzjQodTfCpk",
+  authDomain: "lopes-corretor-2160b.firebaseapp.com",
+  projectId: "lopes-corretor-2160b",
+  storageBucket: "lopes-corretor-2160b.firebasestorage.app",
+  messagingSenderId: "1024463686580",
+  appId: "1:1024463686580:web:9a4a34d18c91186fa6c0e1",
+  measurementId: "G-WK8BN8JBMB"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+
+    const msg = document.getElementById("msg");
+
+    document.getElementById("btnLogin").addEventListener("click", async () => {
+      msg.innerText = "";
+      const email = document.getElementById("email").value.trim();
+      const senha = document.getElementById("senha").value.trim();
+      if (!email || !senha) { msg.innerText = "Preencha email e senha."; return; }
+
+      try {
+        await signInWithEmailAndPassword(auth, email, senha);
+        window.location.href = "painel.html";
+      } catch (e) {
+        msg.innerText = e.message;
+      }
+    });
+
+    // Criar conta - use com cuidado. Em produção, controle via Console do Firebase ou regras.
+    document.getElementById("btnCadastro").addEventListener("click", async () => {
+      msg.innerText = "";
+      const email = document.getElementById("email").value.trim();
+      const senha = document.getElementById("senha").value.trim();
+      if (!email || !senha) { msg.innerText = "Preencha email e senha para criar conta."; return; }
+
+      try {
+        await createUserWithEmailAndPassword(auth, email, senha);
+        alert("Conta criada. Você já está logado.");
+        window.location.href = "painel.html";
+      } catch (e) {
+        msg.innerText = e.message;
+      }
+    });
+  </script>
+</body>
+</html>

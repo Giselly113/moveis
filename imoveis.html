@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Todos os Imóveis — LLOPES</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header"><div class="brand">LLOPES IMÓVEIS</div><div><a href="index.html" class="btn">Início</a></div></header>
+  <main class="container">
+    <h2>Todos os imóveis</h2>
+    <div class="filters">
+      <input id="busca" placeholder="Pesquisar..." class="search">
+      <select id="tipoFilter"><option value="">Todos os tipos</option><option value="venda">Venda</option><option value="locacao">Locação</option></select>
+      <select id="cidadeFilter"><option value="">Todas cidades</option></select>
+    </div>
+    <div id="gridList" class="grid"></div>
+  </main>
+  <footer class="footer">© <span id="year2"></span> LLOPES IMÓVEIS</footer>
+  <script>document.getElementById('year2').innerText=new Date().getFullYear();</script>
+  <script type="module" src="scripts/app.js"></script>
+</body>
+</html>
